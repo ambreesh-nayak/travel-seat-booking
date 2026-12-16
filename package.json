@@ -1,0 +1,13 @@
+{
+  "name": "industry-lab-web",
+  "private": true,
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "overrides": {
+    "scheduler": "0.23.2",
+    "loose-envify": "1.4.0",
+    "js-tokens": "4.0.0"
+  }
+}

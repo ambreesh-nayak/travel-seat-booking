@@ -1,0 +1,21 @@
+web:
+  image: ""
+  port: 8080
+  command: ["python", "web.py"]
+  env: {WEB_HOST: "0.0.0.0", UPSTREAM_HOST: api, UPSTREAM_PORT: "8090"}
+  healthPath: /healthz
+api:
+  image: ""
+  port: 8090
+  healthPath: /api/health
+  databaseVariable: DATABASE_URL
+  env: {API_HOST: "0.0.0.0"}
+databaseSecret: industry-db
+minReplicas: 2
+maxReplicas: 6
+autoscale: true
+ingress:
+  enabled: false
+  className: ""
+  hostname: ""
+  tlsSecret: ""

@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+psql -v ON_ERROR_STOP=1 --username postgres --dbname lab --set=app_password="$LAB_PASSWORD" <<'SQL'
+CREATE ROLE lab LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'app_password';
+REVOKE ALL ON DATABASE lab FROM PUBLIC;
+GRANT CONNECT ON DATABASE lab TO lab;
+ALTER SCHEMA public OWNER TO lab;
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+SQL

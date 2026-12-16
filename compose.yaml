@@ -1,0 +1,44 @@
+services:
+  web:
+    build: .
+    command: ["python", "web.py"]
+    environment:
+      WEB_HOST: 0.0.0.0
+      UPSTREAM_HOST: api
+    ports: ["127.0.0.1:8080:8080"]
+    networks: [ingress, backplane]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  api:
+    build: .
+    environment:
+      API_HOST: 0.0.0.0
+      DATABASE_URL: "postgresql://lab:${LAB_PASSWORD:?Run scripts/start.sh}@db:5432/lab"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [backplane]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "${LAB_ADMIN_PASSWORD:?Run scripts/start.sh}"
+      POSTGRES_DB: lab
+      LAB_PASSWORD: "${LAB_PASSWORD:?Run scripts/start.sh}"
+    volumes: ["data:/var/lib/postgresql/data", "./scripts/create-role.sh:/docker-entrypoint-initdb.d/01-role.sh:ro"]
+    networks: [backplane]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d lab"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+networks:
+  ingress: {}
+  backplane:
+    internal: true
+volumes:
+  data: {}
